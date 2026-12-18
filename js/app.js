@@ -9,11 +9,17 @@ import { HangmanMode } from './modes/HangmanMode.js';
 import { createModalController } from './ui/modalController.js';
 import { createScoreboard } from './ui/scoreboard.js';
 import { createPresenterSync } from './core/presenterSync.js';
+//import { initStyleManager } from './ui/styleManager.js';
+import { createStyleManager } from './ui/styleManager.js';
+
 
 const state = createInitialState();
 const soundManager = createSoundManager();
 const presenterSync = createPresenterSync();
+const styleManager = await createStyleManager({ presenterSync });
+
 let bgObjectUrl = null;
+let bgMediaType = '';
 
 const el = {
   boardContainer: document.getElementById('boardContainer'),
@@ -49,7 +55,7 @@ const MODE_FACTORIES = {
 let activeMode = null;
 
 function syncPresenterBoard() {
-  presenterSync.syncBoard(el.boardContainer, bgObjectUrl || '');
+  presenterSync.syncBoard(el.boardContainer, bgObjectUrl || '', bgMediaType);
 }
 
 function markItemSolved(itemId) {
@@ -75,11 +81,23 @@ const modal = createModalController({
 	presenterSync.hideQuestion();
   },
   onAnswerResult: (ok) => {
-	soundManager.play(ok ? 'correct' : 'wrong');
-	syncPresenterBoard();
+    soundManager.play(ok ? 'correct' : 'wrong');
+    syncPresenterBoard();
+    if (ok) {
+      presenterSync.celebrate();
+    }
   }
 });
 
+function setQuestionListContent(el, htmlOrText) {
+  if (!el) return;
+  const val = String(htmlOrText ?? '');
+  if (/<(?:math|strong|b|i|u|span|sub|sup|br)[\s>]|\\\(|\\\[|\$[^$]/.test(val)) {
+    el.innerHTML = val;
+  } else {
+    el.textContent = val;
+  }
+}
 
 function renderQuestionList() {
   if (!el.questionList) return;
@@ -92,10 +110,13 @@ function renderQuestionList() {
     li.className = 'question-item' + (state.solvedIds.has(itemId) ? ' solved' : '');
 
     const clueText = item.clue ? item.clue : `Câu ${itemId} (${item.word || ''})`;
-    li.textContent = `${itemId}. ${clueText}`;
+    setQuestionListContent(li, `${itemId}. ${clueText}`);
     li.addEventListener('click', () => modal.open({ ...item, id: itemId }));
     el.questionList.appendChild(li);
   });
+  if (el.questionList.querySelector('math') || /\\\(|\\\[|\$[^$]/.test(el.questionList.innerHTML)) {
+    window.MathJax?.typesetPromise?.([el.questionList]).catch(() => {});
+  }
 }
 
 function initAndRenderMode() {
@@ -182,30 +203,6 @@ el.btnPresent?.addEventListener('click', async () => {
   await presenterSync.openPresenter();
 });
 
-el.bgImageInput?.addEventListener('change', (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  if (bgObjectUrl) URL.revokeObjectURL(bgObjectUrl);
-  bgObjectUrl = URL.createObjectURL(file);
-  if (el.boardContainer) {
-    el.boardContainer.style.backgroundImage = `url("${bgObjectUrl}")`;
-    el.boardContainer.style.backgroundSize = 'cover';
-    el.boardContainer.style.backgroundPosition = 'center';
-  }
-  refreshBackgroundMode();
-  e.target.value = '';
-});
-
-el.btnClearBg?.addEventListener('click', () => {
-  if (bgObjectUrl) {
-    URL.revokeObjectURL(bgObjectUrl);
-    bgObjectUrl = null;
-  }
-  if (el.boardContainer) {
-    el.boardContainer.style.backgroundImage = '';
-  }
-  refreshBackgroundMode();
-});
 
 el.sndSelectInput?.addEventListener('change', (e) => {
   soundManager.setSoundFile('select', e.target.files?.[0] || null);
@@ -229,17 +226,25 @@ window.addEventListener('beforeunload', () => {
 });
 
 
-el.btnScaleDown?.addEventListener('click', () => {
-  updatePresenterScale(presenterScale - 0.1);
-});
-
-el.btnScaleUp?.addEventListener('click', () => {
-  updatePresenterScale(presenterScale + 0.1);
-});
+function applyControlBoardBg() {
+  if (!el.boardContainer) return;
+  if (!bgObjectUrl) {
+    el.boardContainer.style.backgroundImage = '';
+    return;
+  }
+  if (bgMediaType === 'video') {
+    el.boardContainer.style.backgroundImage = '';
+  } else {
+    el.boardContainer.style.backgroundImage = `url("${bgObjectUrl}")`;
+    el.boardContainer.style.backgroundSize = 'cover';
+    el.boardContainer.style.backgroundPosition = 'center';
+  }
+}
 
 function refreshBackgroundMode() {
   if (activeMode?.ctx) {
     activeMode.ctx.bgUrl = bgObjectUrl || '';
+	activeMode.ctx.bgType = bgMediaType;
   }
   activeMode?.render?.(el.boardContainer);
   syncPresenterBoard();
@@ -250,11 +255,8 @@ el.bgImageInput?.addEventListener('change', (e) => {
   if (!file) return;
   if (bgObjectUrl) URL.revokeObjectURL(bgObjectUrl);
   bgObjectUrl = URL.createObjectURL(file);
-  if (el.boardContainer) {
-    el.boardContainer.style.backgroundImage = `url("${bgObjectUrl}")`;
-    el.boardContainer.style.backgroundSize = 'cover';
-    el.boardContainer.style.backgroundPosition = 'center';
-  }
+  bgMediaType = file.type?.startsWith('video/') ? 'video' : 'image';
+  applyControlBoardBg();
   refreshBackgroundMode();
   e.target.value = '';
 });
@@ -264,9 +266,8 @@ el.btnClearBg?.addEventListener('click', () => {
     URL.revokeObjectURL(bgObjectUrl);
     bgObjectUrl = null;
   }
-  if (el.boardContainer) {
-    el.boardContainer.style.backgroundImage = '';
-  }
+  bgMediaType = '';
+  applyControlBoardBg();
   refreshBackgroundMode();
 });
 
@@ -277,4 +278,6 @@ if (el.modeSelect && el.modeSelect.value) {
 if (el.ignoreDiacriticsCheckbox) {
   state.ignoreDiacritics = el.ignoreDiacriticsCheckbox.checked;
 }
+
+//initStyleManager();
 loadDataset(state.dataset);

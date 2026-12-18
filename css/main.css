@@ -229,8 +229,8 @@ body {
 .workspace {
 
   display: grid;
-  grid-template-columns: minmax(300px, 1.1fr) minmax(260px, 0.8fr) minmax(200px, 0.5fr);
-  gap: 8px;
+  grid-template-columns: minmax(55%, 1.4fr) minmax(25%, 0.7fr) minmax(20%, 0.5fr);
+  gap: 6px;
   padding: 16px 20px;
   max-width: 100%;
   margin: 0 auto;
@@ -307,7 +307,7 @@ body {
 
 .card h3 {
 
-  margin: 0 0 10px;
+  margin: 0 0 3px;
 
   font-size: 1rem;
 
@@ -508,6 +508,8 @@ body {
   border: 1px solid var(--border);
 
   border-radius: 8px;
+  
+  width: 40%
 
   padding: 8px;
 
@@ -590,8 +592,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 4px;
+  margin-bottom: 2px;
 }
 
 .scoreboard-header h3 {
