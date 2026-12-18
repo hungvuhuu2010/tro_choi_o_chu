@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="css/board-common.css" />
 
   <link rel="stylesheet" href="css/modes.css" />
+  
+  <style id="customStyleOverrides"></style>
 
   <!-- Tải Mammoth.js để đọc file .docx trực tiếp trên trình duyệt -->
 
@@ -89,6 +91,8 @@
       <button id="btnPresent" class="btn btn-primary" type="button">
         Trình chiếu
       </button>
+	  
+
     </div>
 
     <!-- Thanh tùy chọn phương tiện chế độ thiết kế -->
@@ -96,7 +100,7 @@
       <label class="btn btn-secondary btn-sm" for="bgImageInput">
         Ảnh nền
       </label>
-      <input type="file" id="bgImageInput" accept="image/*" hidden />
+      <input id="bgImageInput" type="file" accept="image/*,video/mp4,video/webm,video/ogg" />
       <button id="btnClearBg" class="btn-icon" type="button" title="Xóa ảnh nền">&times;</button>
 
       <label class="btn btn-secondary btn-sm" for="sndSelectInput">

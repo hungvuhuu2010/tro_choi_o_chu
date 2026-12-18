@@ -16,7 +16,26 @@ export function createModalController({
 
   const feedbackEl = document.getElementById('modalFeedback');
 
+  function setMathContent(el, htmlOrText) {
+    if (!el) return;
+    const val = String(htmlOrText ?? '');
+    if (/<(?:math|strong|b|i|u|span|sub|sup|br)[\s>]|\\\(|\\\[|\$[^$]/.test(val)) {
+      el.innerHTML = val;
+      window.MathJax?.typesetPromise?.([el]).catch(() => {});
+    } else {
+      el.textContent = val;
+    }
+  }
 
+  // Khung chứa 4 nút trắc nghiệm A/B/C/D (tạo động nếu chưa có trong HTML)
+  let optionsWrapEl = document.getElementById('modalOptionsWrap');
+  if (!optionsWrapEl && clueEl?.parentElement) {
+    optionsWrapEl = document.createElement('div');
+    optionsWrapEl.id = 'modalOptionsWrap';
+    optionsWrapEl.style.cssText =
+      'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;';
+    clueEl.insertAdjacentElement('afterend', optionsWrapEl);
+  }
 
   const btnClose = document.getElementById('btnCloseModal');
 
@@ -31,6 +50,45 @@ export function createModalController({
   let currentItem = null;
 
 
+  function renderOptions(item) {
+    if (!optionsWrapEl) return;
+    optionsWrapEl.innerHTML = '';
+    const options = Array.isArray(item.options) ? item.options : [];
+    if (options.length === 0) {
+      optionsWrapEl.style.display = 'none';
+      return;
+    }
+
+    optionsWrapEl.style.display = 'grid';
+    options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText =
+        'text-align:left;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:0.95rem;font-weight:600;cursor:pointer;';
+      setMathContent(btn, `<strong>${opt.label}.</strong> ${opt.text}`);
+      btn.addEventListener('click', () => {
+        const plainOptText = String(opt.text || '').replace(/<[^>]+>/g, '').trim();
+        let ok = onCheckAnswer(item.id, plainOptText);
+        if (!ok) {
+          ok = onCheckAnswer(item.id, opt.label);
+        }
+        onAnswerResult?.(Boolean(ok), item);
+        if (ok) {
+          btn.style.background = '#dcfce7';
+          btn.style.borderColor = '#16a34a';
+          feedbackEl.style.color = '#16a34a';
+          feedbackEl.textContent = `Chính xác! (Đáp án ${opt.label})`;
+          setTimeout(close, 500);
+        } else {
+          btn.style.background = '#fee2e2';
+          btn.style.borderColor = '#dc2626';
+          feedbackEl.style.color = '#dc2626';
+          feedbackEl.textContent = 'Chưa đúng, thử lại nhé!';
+        }
+      });
+      optionsWrapEl.appendChild(btn);
+    });
+  }
 
   function open(item) {
 
@@ -38,8 +96,10 @@ export function createModalController({
 
     tagEl.textContent = `Câu #${item.id}`;
 
-    clueEl.textContent = item.clue;
+	setMathContent(clueEl, item.clue);
 
+	renderOptions(item);
+	
     inputEl.value = '';
 
     feedbackEl.textContent = '';
@@ -56,6 +116,11 @@ export function createModalController({
   function close() {
 
     modalEl.classList.add('hidden');
+	
+    if (optionsWrapEl) {
+      optionsWrapEl.innerHTML = '';
+      optionsWrapEl.style.display = 'none';
+    }
 
     currentItem = null;
 
@@ -135,3 +200,4 @@ export function createModalController({
   return { open, close };
 
 }
+

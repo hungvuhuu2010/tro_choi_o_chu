@@ -1,0 +1,282 @@
+/* =========================================================
+   THEME: VƯỜN TRI THỨC
+   Phong cách vui tươi dành cho học sinh tiểu học.
+   Dùng như CSS ghi đè sau main.css, board-common.css, modes.css.
+   ========================================================= */
+
+:root {
+  --bg: #fff9e8;
+  --surface: #ffffff;
+  --primary: #ff8a00;
+  --primary-hover: #e87500;
+  --secondary: #dff4ff;
+  --secondary-hover: #c5eaff;
+  --warning: #f4b400;
+  --success: #22a06b;
+  --danger: #e34b4b;
+  --text: #26344a;
+  --muted: #68778d;
+  --border: #f3d58a;
+  --radius: 18px;
+}
+
+/* Nền và chữ */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(255, 218, 120, .22), transparent 22%),
+    radial-gradient(circle at 90% 15%, rgba(116, 205, 255, .20), transparent 24%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+}
+
+/* Đầu trang */
+.app-header {
+  background: linear-gradient(110deg, #fff1b8, #ffe0b5 55%, #dff4ff);
+  border-bottom: 3px solid #f5cf75;
+  box-shadow: 0 5px 14px rgba(120, 89, 32, .10);
+}
+
+.brand h1 {
+  color: #e66f16;
+  font-weight: 900;
+  letter-spacing: .4px;
+  text-shadow: 1px 2px 0 #fff;
+}
+
+/* Nhãn và thanh công cụ */
+.badge {
+  background: #fff0a8;
+  color: #9b5b00;
+  border: 1px solid #f3d36b;
+}
+
+.controls-bar {
+  gap: 10px;
+}
+
+.btn {
+  border-radius: 14px;
+  padding: 9px 15px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(65, 65, 65, .12);
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 rgba(65, 65, 65, .10);
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(65, 65, 65, .10);
+}
+
+.btn-primary {
+  background: #ff922e;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #ed7b16;
+}
+
+.btn-secondary {
+  background: #dff4ff;
+  color: #23516b;
+  border: 1px solid #a9ddf4;
+}
+
+.btn-secondary:hover {
+  background: #c8ecff;
+}
+
+.btn-warning {
+  background: #f4bd35;
+  color: #654400;
+}
+
+.select-control,
+.text-input {
+  border: 2px solid #f0d58f;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text);
+  padding: 9px 11px;
+}
+
+.select-control:focus,
+.text-input:focus {
+  outline: 3px solid rgba(73, 178, 232, .22);
+  border-color: #55b8e8;
+}
+
+.checkbox-label {
+  color: #53647a;
+  font-weight: 700;
+}
+
+/* Bố cục chính */
+.workspace {
+  gap: 12px;
+  padding: 18px;
+}
+
+.card,
+.board-panel {
+  background: rgba(255, 255, 255, .96);
+  border: 2px solid #f3d98f;
+  border-radius: 20px;
+  box-shadow: 0 5px 15px rgba(120, 89, 32, .08);
+}
+
+.card {
+  padding: 16px;
+}
+
+.card h3,
+.scoreboard-header h3 {
+  color: #315b83;
+  font-weight: 900;
+}
+
+/* Gợi ý câu hỏi */
+.clue-banner {
+  background: #fff3bd;
+  border: 2px solid #f3d36b;
+  border-left: 7px solid #ff9d32;
+  border-radius: 14px;
+  color: #654b1d;
+  padding: 12px 15px;
+  font-weight: 700;
+}
+
+.question-list {
+  gap: 9px;
+}
+
+.question-item {
+  background: #f4fbff;
+  border: 1.5px solid #b9e3f5;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #31536b;
+  font-weight: 700;
+  transition: transform .15s ease, background .15s ease;
+}
+
+.question-item:hover {
+  background: #e4f6ff;
+  transform: translateX(3px);
+}
+
+.question-item.solved {
+  background: #e1f8e9;
+  border-color: #8bd6a4;
+  color: #236b42;
+}
+
+/* Hộp câu hỏi */
+.modal {
+  background: rgba(37, 55, 78, .58);
+  backdrop-filter: blur(3px);
+}
+
+.modal-content {
+  border: 3px solid #f4d27b;
+  border-radius: 22px;
+  box-shadow: 0 18px 45px rgba(47, 57, 70, .25);
+  padding: 22px;
+}
+
+.modal-clue {
+  color: #304c68;
+  font-weight: 700;
+}
+
+.modal-feedback {
+  font-weight: 900;
+}
+
+/* Bảng điểm */
+.score-teams {
+  gap: 10px;
+}
+
+.team-box {
+  width: auto;
+  min-width: 0;
+  background: #fff9e8;
+  border: 2px solid #f2d47e;
+  border-radius: 15px;
+  padding: 10px;
+  box-shadow: 0 3px 0 rgba(180, 135, 45, .10);
+}
+
+.team-score {
+  color: #e47718;
+  font-size: 1.55rem;
+  font-weight: 900;
+}
+
+.team-btns button {
+  border: 1px solid #b9dff0;
+  border-radius: 9px;
+  background: #e5f6ff;
+  color: #24536d;
+  font-weight: 900;
+}
+
+.team-btns button:hover {
+  background: #cceeff;
+}
+
+.btn-icon {
+  color: #d46b26;
+  border-radius: 9px;
+}
+
+/* Khu vực phụ trợ */
+.media-bar {
+  border-top: 2px dashed #e9cf8b;
+}
+
+.btn-sm {
+  border-radius: 10px;
+}
+
+/* Màn hình nhỏ */
+@media (max-width: 760px) {
+  .workspace {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .app-header {
+    padding: 12px;
+  }
+
+  .brand h1 {
+    font-size: 1.05rem;
+  }
+
+  .controls-bar {
+    width: 100%;
+  }
+
+  .controls-bar .btn,
+  .controls-bar .select-control {
+    max-width: 100%;
+  }
+
+  .modal-content {
+    width: 94vw;
+    padding: 16px;
+  }
+}

@@ -1,0 +1,277 @@
+/*
+THEME: BIO LAB GLASS - phong cách giao diện tham chiếu người dùng gửi
+Cách dùng: Mở ứng dụng > Giao diện > Tải CSS tùy chỉnh > chọn file này.
+Nếu hệ thống yêu cầu đuôi .css, đổi tên file thành style-sinh-hoc-bio-lab.css.
+Theme chỉ thay đổi trình bày, không sửa cấu trúc HTML/JavaScript hay logic trò chơi.
+*/
+
+:root {
+  --bg: #e8f7f7;
+  --surface: rgba(255, 255, 255, 0.82);
+  --primary: #0d9488;
+  --primary-hover: #0f766e;
+  --secondary: #e0f2fe;
+  --secondary-hover: #bae6fd;
+  --warning: #f59e0b;
+  --success: #10b981;
+  --danger: #e11d48;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #bfe7e5;
+  --radius: 18px;
+}
+
+html { color-scheme: light; }
+body {
+  background: linear-gradient(135deg, #e0f7fa 0%, #e8f5e9 46%, #e3f2fd 100%) !important;
+  color: #1e293b;
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(45, 212, 191, .16) 0 5%, transparent 5.3%),
+    radial-gradient(circle at 86% 22%, rgba(56, 189, 248, .13) 0 7%, transparent 7.3%),
+    radial-gradient(circle at 72% 84%, rgba(16, 185, 129, .12) 0 6%, transparent 6.3%),
+    radial-gradient(circle at 20% 78%, rgba(14, 165, 233, .10) 0 4%, transparent 4.3%);
+}
+
+.app-header {
+  background: rgba(255,255,255,.78);
+  border: 1px solid rgba(255,255,255,.9);
+  border-bottom: 1px solid #c8e9e7;
+  box-shadow: 0 8px 28px rgba(15, 118, 110, .08);
+  backdrop-filter: blur(14px);
+}
+.brand h1 {
+  color: #0f766e;
+  font-weight: 900;
+  letter-spacing: -.035em;
+  text-shadow: 0 2px 0 rgba(255,255,255,.8);
+}
+
+.controls-bar, .media-bar { gap: 9px; }
+.btn, .select-control, .text-input, .btn-icon {
+  border-radius: 12px;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.btn { box-shadow: 0 3px 8px rgba(15, 118, 110, .09); }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(15,118,110,.15); }
+.btn-primary {
+  background: linear-gradient(120deg, #0d9488, #06b6d4);
+  color: #fff;
+}
+.btn-primary:hover { background: linear-gradient(120deg, #0f766e, #0891b2); }
+.btn-secondary {
+  background: #ecfeff;
+  color: #0e7490;
+  border: 1px solid #bae6fd;
+}
+.btn-secondary:hover { background: #cffafe; }
+.btn-warning {
+  background: linear-gradient(120deg, #fbbf24, #f97316);
+  color: #fff;
+}
+.select-control, .text-input {
+  background: rgba(255,255,255,.92);
+  border: 1px solid #b6dfdf;
+  color: #164e63;
+}
+.select-control:focus, .text-input:focus {
+  outline: none;
+  border-color: #06b6d4;
+  box-shadow: 0 0 0 4px rgba(6,182,212,.14);
+}
+.checkbox-label { color: #0f766e; }
+
+.workspace { gap: 14px; }
+.board-panel, .card, .question-list-card, .scoreboard-col {
+  background: rgba(255,255,255,.76);
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 24px;
+  box-shadow: 0 12px 34px rgba(15, 118, 110, .10);
+  backdrop-filter: blur(12px);
+}
+.board-panel { padding: 18px; }
+.card { padding: 16px; }
+.card h3, .question-list-card h3, .scoreboard-col h3 {
+  color: #0f766e;
+  font-weight: 800;
+}
+.clue-banner {
+  color: #155e75;
+  background: linear-gradient(110deg, rgba(224,247,250,.95), rgba(236,253,245,.95));
+  border: 1px solid #bae6fd;
+  border-left: 5px solid #06b6d4;
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+.question-item {
+  background: rgba(240,253,250,.9);
+  border: 1px solid #c5e9e4;
+  border-radius: 13px;
+  color: #164e63;
+  transition: .18s ease;
+}
+.question-item:hover {
+  background: #ecfeff;
+  border-color: #67e8f9;
+  transform: translateX(2px);
+}
+.question-item.solved {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+.board-container { gap: 13px; }
+.tile {
+  border: 2px solid #a5deda;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #fff, #f0fdfa);
+  color: #0f766e;
+  box-shadow: 0 3px 8px rgba(8,145,178,.10);
+  font-weight: 800;
+  transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.tile:not(.empty-slot):hover {
+  transform: translateY(-2px);
+  border-color: #22c5b5;
+  box-shadow: 0 6px 12px rgba(13,148,136,.16);
+}
+.tile.revealed {
+  background: linear-gradient(135deg, #14b8a6, #10b981);
+  border-color: #059669;
+  color: #fff;
+}
+.tile.hinted {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-color: #f59e0b;
+  color: #92400e;
+}
+.tile.key-col {
+  background: linear-gradient(135deg, #fcd34d, #f59e0b);
+  border: 2px solid #d97706;
+  color: #78350f;
+  box-shadow: 0 0 0 3px rgba(245,158,11,.16), 0 4px 12px rgba(217,119,6,.18);
+}
+.tile.key-col.revealed {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  border-color: #ea580c;
+  color: #fff;
+}
+.tile-num { color: #0e7490; font-weight: 900; }
+
+.row-trigger {
+  background: linear-gradient(145deg, #06b6d4, #0d9488);
+  color: #fff;
+  border: 2px solid rgba(255,255,255,.9);
+  box-shadow: 0 4px 10px rgba(8,145,178,.2);
+}
+.row-trigger:hover {
+  background: linear-gradient(145deg, #0891b2, #0f766e);
+  color: #fff;
+  transform: scale(1.06);
+}
+.crossword-grid { gap: 5px; }
+.cw-block { background: linear-gradient(145deg, #164e63, #0f766e); border-radius: 7px; }
+.puzzle-stage {
+  border: 3px solid rgba(255,255,255,.9);
+  border-radius: 18px;
+  box-shadow: 0 12px 28px rgba(15,118,110,.18);
+}
+.puzzle-piece { background: linear-gradient(135deg, #0e7490, #0d9488); }
+.crypto-code { color: #0891b2; }
+.key-btn {
+  border: 1px solid #a5deda;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fff, #ecfeff);
+  color: #0f766e;
+  box-shadow: 0 2px 5px rgba(15,118,110,.08);
+}
+.key-btn:not(:disabled):hover {
+  background: #cffafe;
+  border-color: #22d3ee;
+  transform: translateY(-1px);
+}
+
+.modal {
+  background: rgba(8,47,73,.48);
+  backdrop-filter: blur(7px);
+}
+.modal-content {
+  background: linear-gradient(145deg, #fff, #f0fdfa);
+  border: 2px solid #a5e5df;
+  border-radius: 24px;
+  box-shadow: 0 24px 70px rgba(8,47,73,.28);
+}
+.modal-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #d5f0ed;
+}
+.badge {
+  background: #cffafe;
+  color: #0e7490;
+  border: 1px solid #a5f3fc;
+}
+.modal-clue {
+  background: rgba(224,247,250,.75);
+  border: 1px solid #bae6fd;
+  border-radius: 15px;
+  padding: 14px;
+  color: #164e63;
+}
+.modal-feedback { border-radius: 12px; }
+.modal-actions { border-top: 1px solid #d5f0ed; padding-top: 12px; }
+
+.score-teams { gap: 10px; }
+.team-box {
+  background: linear-gradient(145deg, #f0fdfa, #ecfeff);
+  border: 1px solid #b6e7e2;
+  border-radius: 15px;
+  box-shadow: 0 3px 9px rgba(15,118,110,.07);
+}
+.team-score { color: #0f766e; font-weight: 900; }
+.team-btns button {
+  border: 1px solid #a5deda;
+  border-radius: 9px;
+  background: #ecfeff;
+  color: #0e7490;
+}
+.media-bar { border-top-color: #b6e7e2; }
+
+/* Đồng bộ sắc thái trên màn hình trình chiếu */
+.presenter-mode .tile {
+  border-radius: 12px;
+  box-shadow: 0 5px 14px rgba(8,47,73,.22);
+}
+.presenter-stage {
+  background-color: #0f3f4b;
+  background-image: radial-gradient(circle at 15% 20%, rgba(45,212,191,.18), transparent 28%),
+                    radial-gradient(circle at 85% 75%, rgba(56,189,248,.18), transparent 30%),
+                    linear-gradient(135deg, #164e63, #0f766e 55%, #164e63);
+}
+.presenter-board-wrap .board-container { filter: drop-shadow(0 8px 18px rgba(8,47,73,.35)); }
+.presenter-bottom-clue {
+  background: rgba(8, 47, 73, .88);
+  border: 2px solid rgba(103,232,249,.5);
+  border-radius: 18px;
+  box-shadow: 0 14px 34px rgba(8,47,73,.35);
+}
+
+@media (max-width: 760px) {
+  .board-panel, .card { border-radius: 18px; padding: 12px; }
+  .app-header { padding: 12px; }
+  .workspace { gap: 10px; padding: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

@@ -4,6 +4,9 @@ export function createPresenterSync() {
   let lastSnapshot = {
     boardHtml: '',
     bgUrl: '',
+	bgType: '',
+	styleCss: ''
+
   };
   let hasBoardSnapshot = false;
 
@@ -52,10 +55,12 @@ export function createPresenterSync() {
     if (hasBoardSnapshot) {
       channel.postMessage({ type: 'SYNC_BOARD', ...lastSnapshot });
     }
+    channel.postMessage({ type: 'SYNC_STYLE', cssText: lastSnapshot.styleCss || '' });
+	
     return presenterWin;
   }
 
-  function syncBoard(boardEl, bgUrl = '') {
+  function syncBoard(boardEl, bgUrl = '', bgType = '') {
     if (!boardEl) return;
 	const clone = boardEl.cloneNode(true);
     clone.style.backgroundImage = '';
@@ -69,19 +74,27 @@ export function createPresenterSync() {
     lastSnapshot = {
       ...lastSnapshot,
       boardHtml: clone.outerHTML,
-      bgUrl: bgUrl || ''
+      bgUrl: bgUrl || '',
+	  bgType: bgType || ''	  
     };
 	hasBoardSnapshot = true;
     channel.postMessage({ type: 'SYNC_BOARD', ...lastSnapshot });
   }
   
 
+  function syncStyle(cssText = '') {
+    lastSnapshot.styleCss = String(cssText || '');
+    channel.postMessage({ type: 'SYNC_STYLE', cssText: lastSnapshot.styleCss });
+  }
+
   function showQuestion(item) {
     if (!item) return;
     channel.postMessage({
       type: 'SHOW_QUESTION',
       itemNumber: item.id ?? '',
-      clue: item.clue ?? ''
+      clue: item.clue || '',
+      options: Array.isArray(item.options) ? item.options : null
+
     });
   }
 
@@ -89,11 +102,24 @@ export function createPresenterSync() {
     channel.postMessage({ type: 'HIDE_QUESTION' });
   }
 
+
+  function celebrate(extra = {}) {
+    channel.postMessage({
+      type: 'CELEBRATE_CORRECT',
+      ...extra
+    });
+  }
+  
+  
   channel.addEventListener('message', (event) => {
-    if (event.data?.type === 'PRESENTER_READY' && hasBoardSnapshot) {
-      channel.postMessage({ type: 'SYNC_BOARD', ...lastSnapshot });
+    if (event.data?.type === 'PRESENTER_READY') {
+      if (hasBoardSnapshot) {
+        channel.postMessage({ type: 'SYNC_BOARD', ...lastSnapshot });
+      }
+      channel.postMessage({ type: 'SYNC_STYLE', cssText: lastSnapshot.styleCss || '' });
     }
   });
+
 
   function dispose() {
     channel.close();
@@ -102,8 +128,10 @@ export function createPresenterSync() {
   return {
     openPresenter,
     syncBoard,
-    showQuestion,
+    syncStyle,
+	showQuestion,
     hideQuestion,
+	celebrate,
     dispose
   };
 }
