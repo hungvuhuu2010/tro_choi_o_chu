@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Ứng dụng Tạo Trò Chơi Ô Chữ từ File Word</title>
+
+  <link rel="stylesheet" href="css/main.css" />
+
+  <link rel="stylesheet" href="css/board-common.css" />
+
+  <link rel="stylesheet" href="css/modes.css" />
+  
+  <style id="customStyleOverrides"></style>
+
+  <!-- Tải Mammoth.js để đọc file .docx trực tiếp trên trình duyệt -->
+
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+
+</head>
+
+<body>
+	
+  <header class="app-header">
+
+    <div class="brand">
+
+      <h1>Ô CHỮ TƯƠNG TÁC</h1>
+
+    </div>
+
+
+
+    <div class="controls-bar">
+
+      <label class="btn btn-primary" for="docxInput">
+
+        Tải file Word (.docx)
+
+      </label>
+	  
+	    <button class="btn btn-primary" type="button"
+				onclick="downloadSample()">
+		  Tải file câu hỏi mẫu
+		</button>
+
+      <input type="file" id="docxInput" accept=".docx" hidden />
+
+
+
+      <button id="btnLoadSample" class="btn btn-secondary" type="button">
+
+        Reset
+
+      </button>
+
+
+
+      <select id="modeSelect" class="select-control" aria-label="Chọn dạng ô chữ">
+
+        <option value="vertical">1. Hàng ngang – Từ khóa dọc</option>
+
+        <option value="crossword">2. Đan xen ngang – dọc</option>
+
+        <option value="puzzle">3. Mảnh ghép / Lật ô bí mật</option>
+
+        <option value="cryptogram">4. Mật mã ký tự</option>
+
+        <option value="hangman">5. Ẩn chữ cái (Hangman)</option>
+
+      </select>
+
+
+
+      <label class="checkbox-label">
+
+        <input type="checkbox" id="ignoreDiacriticsCheckbox" checked />
+
+        Bỏ dấu khi xếp/so khớp
+
+      </label>
+
+
+
+      <button id="btnRevealAll" class="btn btn-warning" type="button">
+
+        Mở tất cả
+
+      </button>
+
+      <button id="btnPresent" class="btn btn-primary" type="button">
+        Trình chiếu
+      </button>
+	  
+
+    </div>
+
+    <!-- Thanh tùy chọn phương tiện chế độ thiết kế -->
+    <div class="media-bar">
+      <label class="btn btn-secondary btn-sm" for="bgImageInput">
+        Ảnh nền
+      </label>
+      <input id="bgImageInput" type="file" accept="image/*,video/mp4,video/webm,video/ogg" />
+      <button id="btnClearBg" class="btn-icon" type="button" title="Xóa ảnh nền">&times;</button>
+
+      <label class="btn btn-secondary btn-sm" for="sndSelectInput">
+        Nhạc khi chọn câu hỏi
+      </label>
+      <input type="file" id="sndSelectInput" accept="audio/*" hidden />
+
+      <label class="btn btn-secondary btn-sm" for="sndCorrectInput">
+        Nhạc trả lời đúng
+      </label>
+      <input type="file" id="sndCorrectInput" accept="audio/*" hidden />
+
+      <label class="btn btn-secondary btn-sm" for="sndWrongInput">
+        Nhạc trả lời sai
+      </label>
+      <input type="file" id="sndWrongInput" accept="audio/*" hidden />
+     </div>
+   </header>
+
+
+
+
+  <main class="workspace">
+
+    <section class="board-panel" data-presenter-board>
+
+      <div id="clueBanner" class="clue-banner">
+
+        Tải file Word (.docx) có bảng gồm 2 cột (Từ khóa | Câu hỏi) hoặc bấm "Dữ liệu mẫu" để bắt đầu.
+
+      </div>
+
+      <div id="boardContainer" class="board-container"></div>
+
+    </section>
+
+
+
+    <section class="card question-list-card">
+      <h3>Danh sách câu hỏi</h3>
+      <ul id="questionList" class="question-list"></ul>
+    </section>
+
+    <section id="scoreboardContainer" class="card scoreboard-col"></section>
+
+	<button type="button" class="donate-float" onclick="openDonate()"
+			aria-label="Mở mã QR ủng hộ">
+	  ☕ Mời cafe
+	</button>
+
+
+  </main>
+
+
+
+  <!-- Modal hiển thị câu hỏi và trả lời -->
+
+  <div id="questionModal" class="modal hidden" role="dialog" aria-modal="true">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <span id="modalItemTag" class="badge">Câu #1</span>
+
+        <button id="btnCloseModal" class="btn-icon" type="button" aria-label="Đóng">&times;</button>
+
+      </div>
+
+      <div id="modalClueText" class="modal-clue"></div>
+
+      <div class="modal-answer-row">
+
+        <input type="text" id="modalAnswerInput" class="text-input" placeholder="Nhập đáp án..." autocomplete="off" />
+
+        <button id="btnCheckAnswer" class="btn btn-primary" type="button">Kiểm tra</button>
+
+      </div>
+
+      <div id="modalFeedback" class="modal-feedback"></div>
+
+      <div class="modal-actions">
+
+        <button id="btnHintLetter" class="btn btn-secondary" type="button">Gợi ý 1 chữ cái</button>
+
+        <button id="btnRevealItem" class="btn btn-warning" type="button">Hiện đáp án</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+<div id="donateOverlay" class="donate-overlay"
+     role="dialog" aria-modal="true" aria-labelledby="donateTitle"
+     onclick="if(event.target===this) closeDonate()">
+  <div class="donate-dialog">
+    <button type="button" class="donate-close"
+            onclick="closeDonate()" aria-label="Đóng">×</button>
+    <h2 id="donateTitle">☕ Mời mình một ly cà phê</h2>
+    <p>Cảm ơn bạn đã ủng hộ để mình có thêm động lực phát triển ứng dụng!</p>
+    <img class="donate-qr" src="qr-ung-ho.png"
+         alt="Mã QR Agribank để ủng hộ">
+    <p><b>Xin chân thành cảm ơn! ❤️</b></p>
+  </div>
+</div>
+
+
+  <script type="module" src="js/app.js"></script>
+
+</body>
+
+</html>

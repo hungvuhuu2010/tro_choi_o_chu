@@ -1,0 +1,35 @@
+
+/* THEME 4: TOÁN HỌC – TƯ DUY SỐ */
+/* Phong cách: tím than – cam năng lượng, giao diện công nghệ và trò chơi giải đố. */
+:root {
+  --bg:#f3f0fa; --surface:#ffffff; --primary:#6241a6; --primary-hover:#4d3187;
+  --secondary:#e9e1f7; --secondary-hover:#d9c9f0; --warning:#e17b35;
+  --success:#27866d; --danger:#d64f68; --text:#302447; --muted:#786b91;
+  --border:#d4c8e7; --radius:13px;
+}
+body { background:linear-gradient(145deg,#f3f0fa 0%,#f9f6ff 48%,#eee8f8 100%); color:var(--text); }
+.app-header { background:#302447; color:#fff; border-bottom:4px solid #e17b35; box-shadow:0 6px 20px #30244726; }
+.brand h1 { color:#fff; letter-spacing:.045em; }
+.app-header .checkbox-label { color:#e9e1f7; }
+.card,.modal-content { background:#fff; border:1px solid #d4c8e7; border-radius:15px; box-shadow:0 8px 22px #49366c16; }
+.card h3,.scoreboard-header h3 { color:#6241a6; }
+.btn { border-radius:11px; font-weight:700; }
+.btn-primary { background:#6241a6; }
+.btn-secondary { background:#e9e1f7; color:#4d3187; }
+.btn-warning { background:#e17b35; }
+.clue-banner,.board-panel .clue-banner { background:#f0eafa; border-left:5px solid #e17b35; border-radius:10px; }
+.tile { border:2px solid #7659b4; border-radius:10px; background:#fff; color:#302447; box-shadow:0 3px 0 #d4c8e7; }
+.tile.revealed { background:#d9f2e9; border-color:#27866d; }
+.tile.hinted { background:#ffebd8; border-color:#e17b35; }
+.tile.key-col,.tile.key-col.revealed { background:#e8ddf8; border-color:#6241a6; }
+.cw-block { background:#49366c; border-radius:4px; }
+.question-item { border-radius:10px; background:#fdfbff; }
+.question-item.solved { background:#e5f5ef; border-color:#91cbb9; }
+.row-trigger { border-color:#6241a6; color:#6241a6; background:#f0eafa; }
+.row-trigger:hover { background:#6241a6; }
+.puzzle-stage { border:3px solid #8a70bd; border-radius:15px; }
+.puzzle-piece { background:#6241a6; }
+.crypto-code { color:#e17b35; }
+.key-btn { border-radius:10px; border-color:#c6b5df; background:#f8f5fc; color:#49366c; }
+.team-box { border-radius:13px; border-color:#d4c8e7; }
+.team-score { color:#6241a6; }

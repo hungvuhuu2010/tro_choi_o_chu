@@ -1,0 +1,266 @@
+/* Dạng 1: Hàng ngang - Từ khóa dọc */
+
+.vertical-row {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 4px;
+  
+  width: auto;
+
+}
+
+
+
+.row-trigger {
+
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0;
+
+  border-radius: 50%;
+
+  border: 1px solid #2563eb;
+
+  background: #eff6ff;
+
+  color: #2563eb;
+  font-size: 0.82rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  margin: 0 4px 0 0;
+
+  flex-shrink: 0;
+  
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+}
+
+
+
+.row-trigger:hover {
+
+  background: #2563eb;
+
+  color: #fff;
+
+}
+
+
+
+/* Dạng 2: Đan xen ngang - dọc */
+
+.crossword-grid {
+  --cw-cell-size: 42px;
+   display: grid;
+   gap: 4px;
+  align-items: stretch;
+  justify-items: stretch;
+ }
+
+
+
+.cw-block {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+   background: #1e293b;
+   border-radius: 4px;
+ }
+
+.crossword-grid .tile {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+
+/* Dạng 3: Mảnh ghép */
+
+.puzzle-stage {
+
+  position: relative;
+
+  width: min(640px, 100%);
+
+  aspect-ratio: 16 / 10;
+
+  border-radius: 10px;
+
+  overflow: hidden;
+
+  border: 2px solid #cbd5e1;
+
+  background: #e2e8f0;
+
+}
+
+
+
+.puzzle-grid {
+
+  position: relative;
+
+  z-index: 2;
+
+  width: 100%;
+
+  height: 100%;
+
+  display: grid;
+  grid-auto-rows: 1fr;
+  background: transparent;
+
+}
+
+
+
+.puzzle-piece {
+
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+
+  border: 1px solid rgba(255, 255, 255, 0.7);
+
+  background: #1e3a8a;
+
+  color: #fff;
+
+  font-size: 1.2rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+}
+
+
+
+.puzzle-piece.uncovered {
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+}
+
+
+
+/* Dạng 4: Mật mã */
+
+.crypto-word-group {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  margin-bottom: 12px;
+
+}
+
+
+
+.crypto-code {
+
+  position: absolute;
+
+  bottom: 1px;
+
+  font-size: 0.65rem;
+
+  color: #2563eb;
+
+  font-weight: 700;
+
+}
+
+
+
+/* Dạng 5: Hangman */
+
+.hangman-keyboard {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  justify-content: center;
+
+  gap: 6px;
+
+  max-width: 640px;
+
+  margin-top: 16px;
+
+}
+
+
+
+.key-btn {
+
+  padding: 8px 11px;
+
+  border-radius: 6px;
+
+  border: 1px solid #94a3b8;
+
+  background: #f8fafc;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+}
+
+
+
+.key-btn:disabled {
+
+  opacity: 0.45;
+
+  cursor: not-allowed;
+
+}
+
+
+
+.presenter-mode .row-trigger {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  margin-right: 8px;
+  font-size: 1rem;
+}
+
+
+.presenter-mode .crossword-grid {
+  --cw-cell-size: 56px;
+}
+
+.presenter-mode .puzzle-stage {
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.presenter-mode .puzzle-piece {
+  font-size: clamp(1.6rem, 3vw, 2.8rem);
+}

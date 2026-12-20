@@ -1,0 +1,35 @@
+
+/* THEME 1: SINH HỌC – PHÒNG THÍ NGHIỆM */
+/* Phong cách: hiện đại, xanh teal – xanh lá, cảm giác phòng lab sạch và khoa học. */
+:root {
+  --bg:#edf7f5; --surface:#ffffff; --primary:#087f8c; --primary-hover:#066873;
+  --secondary:#d9f0ec; --secondary-hover:#c3e6df; --warning:#d69e2e;
+  --success:#218c62; --danger:#d65353; --text:#173b40; --muted:#5e7d80;
+  --border:#b9d9d5; --radius:14px;
+}
+body { background:linear-gradient(135deg,#edf7f5 0%,#f7fbfa 55%,#e5f3ef 100%); color:var(--text); }
+.app-header { background:#ffffffed; border-bottom:3px solid #36a69b; box-shadow:0 5px 18px #145b5b12; }
+.brand h1 { color:#087f8c; letter-spacing:.04em; }
+.card,.modal-content { border:1px solid #b9d9d5; border-radius:16px; box-shadow:0 7px 20px #145b5b12; }
+.card h3,.scoreboard-header h3 { color:#087f8c; }
+.btn { border-radius:10px; transition:transform .15s,box-shadow .15s; }
+.btn:hover,.key-btn:hover { transform:translateY(-1px); box-shadow:0 4px 10px #087f8c25; }
+.btn-primary { background:#087f8c; }
+.btn-secondary { background:#d9f0ec; color:#17565a; }
+.btn-warning { background:#d69e2e; }
+.clue-banner,.board-panel .clue-banner { background:#dff3ed; border-left:5px solid #20a078; border-radius:8px; }
+.tile { border:2px solid #438e8b; border-radius:8px; background:#fff; color:#17484b; box-shadow:0 2px 4px #17484b12; }
+.tile.revealed { background:#c9f0dc; border-color:#218c62; }
+.tile.hinted { background:#fff1c9; border-color:#d69e2e; }
+.tile.key-col,.tile.key-col.revealed { background:#bde8df; border-color:#087f8c; }
+.cw-block { background:#245b61; border-radius:5px; }
+.question-item { border-radius:10px; background:#fbfefd; }
+.question-item.solved { background:#d9f2e5; border-color:#82c9a6; }
+.row-trigger { border-color:#087f8c; color:#087f8c; background:#e2f4f1; }
+.row-trigger:hover { background:#087f8c; }
+.puzzle-stage { border:3px solid #65b8a9; border-radius:16px; }
+.puzzle-piece { background:#087f8c; }
+.crypto-code { color:#087f8c; }
+.key-btn { border-radius:9px; border-color:#9ac9c2; background:#f3fbf9; color:#17565a; }
+.team-box { border-radius:14px; border-color:#b9d9d5; }
+.team-score { color:#087f8c; }

@@ -1,0 +1,683 @@
+:root {
+
+  --bg: #f4f7fb;
+
+  --surface: #ffffff;
+
+  --primary: #2563eb;
+
+  --primary-hover: #1d4ed8;
+
+  --secondary: #e2e8f0;
+
+  --secondary-hover: #cbd5e1;
+
+  --warning: #f59e0b;
+
+  --success: #16a34a;
+
+  --danger: #dc2626;
+
+  --text: #0f172a;
+
+  --muted: #64748b;
+
+  --border: #cbd5e1;
+
+  --radius: 10px;
+
+}
+
+
+
+ {
+
+  box-sizing: border-box;
+
+}
+
+
+
+body {
+
+  margin: 0;
+
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+
+  background: var(--bg);
+
+  color: var(--text);
+
+}
+
+
+
+.app-header {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 14px 20px;
+
+  background: var(--surface);
+
+  border-bottom: 1px solid var(--border);
+
+}
+
+
+
+.brand {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+}
+
+
+
+.brand h1 {
+
+  margin: 0;
+
+  font-size: 1.2rem;
+
+}
+
+
+
+.badge {
+
+  background: #dbeafe;
+
+  color: var(--primary);
+
+  padding: 4px 10px;
+
+  border-radius: 999px;
+
+  font-size: 0.85rem;
+
+  font-weight: 600;
+
+}
+
+
+
+.controls-bar {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: 8px;
+
+}
+
+
+
+.btn {
+
+  border: none;
+
+  border-radius: 8px;
+
+  padding: 8px 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  font-size: 0.9rem;
+
+}
+
+
+
+.btn-primary {
+
+  background: var(--primary);
+
+  color: #fff;
+
+}
+
+
+
+.btn-primary:hover {
+
+  background: var(--primary-hover);
+
+}
+
+
+
+.btn-secondary {
+
+  background: var(--secondary);
+
+  color: var(--text);
+
+}
+
+
+
+.btn-secondary:hover {
+
+  background: var(--secondary-hover);
+
+}
+
+
+
+.btn-warning {
+
+  background: var(--warning);
+
+  color: #fff;
+
+}
+
+
+
+.select-control,
+
+.text-input {
+
+  padding: 8px 10px;
+
+  border-radius: 8px;
+
+  border: 1px solid var(--border);
+
+  font-size: 0.9rem;
+
+  background: #fff;
+
+}
+
+
+
+.checkbox-label {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  font-size: 0.88rem;
+
+  color: var(--muted);
+
+}
+
+
+
+.workspace {
+
+  display: grid;
+  grid-template-columns: minmax(55%, 1.4fr) minmax(25%, 0.7fr) minmax(20%, 0.5fr);
+  gap: 6px;
+  padding: 16px 20px;
+  max-width: 100%;
+  margin: 0 auto;
+  align-items: start;
+
+}
+
+
+
+@media (max-width: 1180px) {
+
+  .workspace {
+    grid-template-columns: 1fr 1fr;
+  }
+  .scoreboard-col {
+    grid-column: 1 / -1;
+  }
+
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+
+
+.clue-banner {
+
+  background: #eff6ff;
+
+  border-left: 4px solid var(--primary);
+
+  padding: 10px 14px;
+
+  border-radius: 6px;
+
+  margin-bottom: 18px;
+
+  font-weight: 500;
+
+}
+
+
+
+.side-panel {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 16px;
+
+}
+
+
+
+.card {
+
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius);
+
+  padding: 14px;
+
+}
+
+
+
+.card h3 {
+
+  margin: 0 0 3px;
+
+  font-size: 1rem;
+
+}
+
+
+
+.question-list {
+
+  list-style: none;
+
+  padding: 0;
+
+  margin: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+
+  max-height: 420px;
+
+  overflow-y: auto;
+
+}
+
+
+
+.question-item {
+
+  padding: 8px 10px;
+
+  border: 1px solid var(--border);
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  font-size: 0.88rem;
+
+}
+
+
+
+.question-item.solved {
+
+  background: #dcfce7;
+
+  border-color: #86efac;
+
+}
+
+
+
+.modal {
+
+  position: fixed;
+
+  inset: 0;
+
+  background: rgba(15, 23, 42, 0.55);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  z-index: 50;
+
+}
+
+
+
+.modal.hidden {
+
+  display: none;
+
+}
+
+
+
+.modal-content {
+
+  background: var(--surface);
+
+  width: min(520px, 92vw);
+
+  border-radius: var(--radius);
+
+  padding: 20px;
+
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+
+}
+
+
+
+.modal-header {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 12px;
+
+}
+
+
+
+.btn-icon {
+
+  background: transparent;
+
+  border: none;
+
+  font-size: 1.5rem;
+
+  cursor: pointer;
+
+}
+
+
+
+.modal-clue {
+
+  font-size: 1.05rem;
+
+  margin-bottom: 14px;
+
+  line-height: 1.5;
+
+}
+
+
+
+.modal-answer-row {
+
+  display: flex;
+
+  gap: 8px;
+
+}
+
+
+
+.modal-answer-row .text-input {
+
+  flex: 1;
+
+}
+
+
+
+.modal-feedback {
+
+  min-height: 22px;
+
+  margin-top: 10px;
+
+  font-weight: 600;
+
+}
+
+
+
+.modal-actions {
+
+  display: flex;
+
+  justify-content: flex-end;
+
+  gap: 8px;
+
+  margin-top: 14px;
+
+}
+
+
+
+.score-teams {
+
+  display: grid;
+
+  grid-template-columns: 2fr 2fr;
+
+  gap: 8px;
+
+}
+
+
+
+.team-box {
+
+  border: 1px solid var(--border);
+
+  border-radius: 8px;
+  
+  width: 40%
+
+  padding: 8px;
+
+  text-align: center;
+
+}
+
+
+
+.team-score {
+
+  font-size: 1.3rem;
+
+  font-weight: 700;
+
+  margin: 4px 0;
+
+}
+
+
+
+.team-btns {
+
+  display: flex;
+
+  justify-content: center;
+
+  gap: 6px;
+
+}
+
+
+
+.team-btns button {
+
+  padding: 4px 10px;
+
+  border-radius: 6px;
+
+  border: 1px solid var(--border);
+
+  background: #f8fafc;
+
+  cursor: pointer;
+
+  font-weight: 700;
+
+}
+/* Nút ủng hộ nổi */
+.donate-float{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:999;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 17px;
+  border:0;
+  border-radius:999px;
+  color:#fff;
+  background:#8b5a2b;
+  box-shadow:0 5px 18px #0003;
+  animation:coffeeFloat 2.4s ease-in-out infinite;
+}
+@keyframes coffeeFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-7px)}
+}
+.donate-overlay{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  background:#0009;
+}
+.donate-overlay.show{display:flex}
+.donate-dialog{
+  position:relative;
+  width:min(440px,100%);
+  max-height:90vh;
+  overflow:auto;
+  padding:20px;
+  border-radius:20px;
+  background:#fff;
+  text-align:center;
+  box-shadow:0 12px 40px #0004;
+}
+.donate-dialog h2{margin:4px 35px 8px}
+.donate-dialog p{margin:6px 0 14px;line-height:1.5}
+.donate-qr{
+  display:block;
+  width:100%;
+  max-width:340px;
+  max-height:65vh;
+  object-fit:contain;
+  margin:0 auto;
+}
+.donate-close{
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:38px;
+  height:38px;
+  padding:0;
+  border-radius:50%;
+  font-size:24px;
+  line-height:1;
+}
+@media(max-width:480px){
+  .donate-float{right:12px;bottom:12px;padding:11px 14px;font-size:15px}
+  .donate-dialog{padding:16px}
+}
+
+
+/* Co nhỏ khu vực ô chữ ở chế độ thiết kế để nhường chỗ ngang cho danh sách & bảng điểm */
+.board-panel {
+  min-height: 360px;
+  max-height: 75vh;
+  overflow: auto;
+  padding: 14px;
+}
+
+.board-panel .clue-banner {
+  font-size: 0.88rem;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 0.82rem;
+}
+
+.media-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.scoreboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.scoreboard-header h3 {
+  margin: 0;
+}
+
+.team-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.score-teams {
+  grid-template-columns: repeat(4, minmax(4, 1fr));
+}
+

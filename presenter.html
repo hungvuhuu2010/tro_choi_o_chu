@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Màn Hình Trình Chiếu Ô Chữ</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/board-common.css" />
+  <link rel="stylesheet" href="css/modes.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+    }
+
+    .presenter-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      padding: 0px;
+      overflow: hidden;
+    }
+
+    .presenter-stage.has-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      pointer-events: none;
+    }
+	
+	.presenter-stage:has(.puzzle-stage).has-bg::before {
+      display: none;
+    }
+
+    .presenter-board-wrap {
+      position: relative;
+      z-index: 1;
+      width: auto;
+      height: auto;
+      max-width: none;
+      max-height: none;
+      overflow: visible;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Tắt tương tác trực tiếp trên bản sao để học sinh chỉ xem trình chiếu */
+    .presenter-board-wrap .board-container {
+      pointer-events: none;
+      background: transparent !important;
+	  max-height: none !important;
+      overflow: visible !important;
+	  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+      padding: 8px;
+    }
+
+	.presenter-board-wrap:has(.puzzle-stage),
+    .presenter-board-wrap:has(.puzzle-stage) .board-container {
+      width: 100vw;
+      height: 100vh;
+      padding: 0;
+    }
+
+    .presenter-bottom-clue {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: min(1280px, 92vw);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 16px 24px;
+      font-size: clamp(1.15rem, 2.2vw, 1.85rem);
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .presenter-bottom-clue.hidden {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+    }
+
+    .presenter-fs-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    body.is-fullscreen .presenter-fs-btn {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <button id="btnFullscreen" class="presenter-fs-btn" type="button" title="Phím tắt: F">
+    Toàn màn hình (F)
+  </button>
+
+  <main id="presenterStage" class="presenter-stage">
+    <video
+      id="presenterBgVideo"
+      autoplay
+      loop
+      muted
+      playsinline
+      style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;"
+    ></video>
+	<div id="presenterBoardWrap" class="presenter-board-wrap presenter-mode"></div>	
+  </main>
+
+  <div id="presenterBottomClue" class="presenter-bottom-clue hidden"></div>
+
+
+  <script type="module">
+    import { initPresenterStage } from './js/presenterStage.js';
+
+    initPresenterStage({
+      stageEl: document.getElementById('presenterStage'),
+      boardWrapEl: document.getElementById('presenterBoardWrap'),
+      bottomClueEl: document.getElementById('presenterBottomClue'),
+      btnFullscreen: document.getElementById('btnFullscreen')
+    });
+  </script>
+</body>
+</html>
