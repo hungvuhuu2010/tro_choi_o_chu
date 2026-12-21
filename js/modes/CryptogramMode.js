@@ -61,6 +61,8 @@ export class CryptogramMode extends BaseMode {
       trig.type = 'button';
 
       trig.className = 'row-trigger';
+	  
+	  trig.dataset.presenterItemId = String(item.id);
 
       trig.textContent = item.id;
 

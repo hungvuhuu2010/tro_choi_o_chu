@@ -68,27 +68,35 @@ export function createModalController({
       setMathContent(btn, `<strong>${opt.label}.</strong> ${opt.text}`);
       btn.addEventListener('click', () => {
         const plainOptText = String(opt.text || '').replace(/<[^>]+>/g, '').trim();
-        let ok = onCheckAnswer(item.id, plainOptText);
-        if (!ok) {
-          ok = onCheckAnswer(item.id, opt.label);
-        }
-        onAnswerResult?.(Boolean(ok), item);
-        if (ok) {
-          btn.style.background = '#dcfce7';
-          btn.style.borderColor = '#16a34a';
-          feedbackEl.style.color = '#16a34a';
-          feedbackEl.textContent = `Chính xác! (Đáp án ${opt.label})`;
-          setTimeout(close, 500);
-        } else {
-          btn.style.background = '#fee2e2';
-          btn.style.borderColor = '#dc2626';
-          feedbackEl.style.color = '#dc2626';
-          feedbackEl.textContent = 'Chưa đúng, thử lại nhé!';
-        }
+        const ok = chooseOption(plainOptText, opt.label);
+        btn.style.background = ok ? '#dcfce7' : '#fee2e2';
+        btn.style.borderColor = ok ? '#16a34a' : '#dc2626';
       });
+
+
       optionsWrapEl.appendChild(btn);
     });
   }
+
+  function chooseOption(optionText, optionLabel = '', itemId = null) {
+    if (!currentItem) return false;
+    if (itemId !== null && String(currentItem.id) !== String(itemId)) return false;
+    let ok = onCheckAnswer(currentItem.id, String(optionText || ''));
+    if (!ok && optionLabel) ok = onCheckAnswer(currentItem.id, String(optionLabel));
+    onAnswerResult?.(Boolean(ok), currentItem);
+    if (ok) {
+      if (feedbackEl) {
+        feedbackEl.style.color = '#16a34a';
+        feedbackEl.textContent = `Chính xác!${optionLabel ? ` (Đáp án ${optionLabel})` : ''}`;
+      }
+      setTimeout(close, 500);
+    } else if (feedbackEl) {
+      feedbackEl.style.color = '#dc2626';
+      feedbackEl.textContent = 'Chưa đúng, thử lại nhé!';
+    }
+    return Boolean(ok);
+  }
+
 
   function open(item) {
 
@@ -197,7 +205,7 @@ export function createModalController({
 
 
 
-  return { open, close };
+  return { open, close, chooseOption };
 
 }
 

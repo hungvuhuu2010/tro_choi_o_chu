@@ -16,7 +16,32 @@ export class HangmanMode extends BaseMode {
 
     this.activeIndex = 0;
 
-    this.guessedChars = new Set();
+    // Lưu chữ đã đoán riêng cho từng câu.
+    this.guessedByItem = new Map(
+      this.ctx.dataset.items.map((item) => [String(item.id), new Set()])
+    );
+
+  }
+
+  getCurrentItem() {
+    const items = this.ctx.dataset.items || [];
+    return items[this.activeIndex] || items[0] || null;
+  }
+
+  getGuessedChars(itemId) {
+    const key = String(itemId);
+    if (!this.guessedByItem.has(key)) this.guessedByItem.set(key, new Set());
+    return this.guessedByItem.get(key);
+  }
+
+  selectItem(itemId, { open = false } = {}) {
+    const index = this.ctx.dataset.items.findIndex(
+      (item) => String(item.id) === String(itemId)
+    );
+    if (index < 0) return;
+    this.activeIndex = index;
+    this.ctx.onRequestRender();
+    if (open) this.ctx.onOpenItem(itemId);
 
   }
 
@@ -31,10 +56,27 @@ export class HangmanMode extends BaseMode {
     if (!items.length) return;
 
 
-
-    const current = items[this.activeIndex] || items[0];
-
-    this.ctx.onBannerUpdate(`Câu ${current.id}: ${current.clue}`);
+    const current = this.getCurrentItem();
+    if (!current) return;
+    const guessedChars = this.getGuessedChars(current.id);
+ 
+     this.ctx.onBannerUpdate(`Câu ${current.id}: ${current.clue}`);
+ 
+    // Danh sách câu hỏi để chọn trực tiếp trên presenter.
+    const questionNav = document.createElement('div');
+    questionNav.className = 'hangman-question-list';
+    items.forEach((item, index) => {
+      const questionBtn = document.createElement('button');
+      questionBtn.type = 'button';
+      questionBtn.className = 'row-trigger';
+      if (index === this.activeIndex) questionBtn.classList.add('active');
+      questionBtn.dataset.presenterItemId = String(item.id);
+      questionBtn.textContent = `${item.id}`;
+      questionBtn.setAttribute('aria-label', `Chọn câu ${item.id}`);
+      questionBtn.addEventListener('click', () => this.selectItem(item.id, { open: true }));
+      questionNav.appendChild(questionBtn);
+    });
+    containerEl.appendChild(questionNav);
 
 
 
@@ -60,7 +102,7 @@ export class HangmanMode extends BaseMode {
 
       const norm = normalizeForMatch(ch, this.ctx.ignoreDiacritics);
 
-      const shown = this.guessedChars.has(norm);
+      const shown = guessedChars.has(norm);
 
       const tile = document.createElement('div');
 
@@ -89,18 +131,16 @@ export class HangmanMode extends BaseMode {
       btn.type = 'button';
 
       btn.className = 'key-btn';
+	  
+	  btn.dataset.presenterLetter = letter;
 
       btn.textContent = letter;
 
-      btn.disabled = this.guessedChars.has(letter);
+      const normalized = normalizeForMatch(letter, this.ctx.ignoreDiacritics);
+      btn.disabled = guessedChars.has(normalized);
+      btn.addEventListener('click', () => this.guessLetter(current.id, letter));
+ 
 
-      btn.addEventListener('click', () => {
-
-        this.guessedChars.add(letter);
-
-        this.ctx.onRequestRender();
-
-      });
 
       kb.appendChild(btn);
 
@@ -112,6 +152,14 @@ export class HangmanMode extends BaseMode {
 
   }
 
+  guessLetter(itemId, letter) {
+    const normalized = normalizeForMatch(letter, this.ctx.ignoreDiacritics);
+    const guessedChars = this.getGuessedChars(itemId);
+    if (!normalized || guessedChars.has(normalized)) return;
+    guessedChars.add(normalized);
+
+    this.ctx.onRequestRender();
+  }
 
 
   checkAnswer(itemId, rawAnswer) {
@@ -139,6 +187,7 @@ export class HangmanMode extends BaseMode {
     const item = this.ctx.dataset.items.find((i) => i.id === itemId) || this.ctx.dataset.items[this.activeIndex];
 
     if (!item) return;
+	const guessedChars = this.getGuessedChars(item.id);
 
     for (const ch of Array.from(item.word.toUpperCase())) {
 
@@ -146,9 +195,9 @@ export class HangmanMode extends BaseMode {
 
       const norm = normalizeForMatch(ch, this.ctx.ignoreDiacritics);
 
-      if (!this.guessedChars.has(norm)) {
+      if (!guessedChars.has(norm)) {
 
-        this.guessedChars.add(norm);
+        guessedChars.add(norm);
 
         break;
 
@@ -168,16 +217,22 @@ export class HangmanMode extends BaseMode {
 
     if (!item) return;
 
+	const guessedChars = this.getGuessedChars(item.id);
     Array.from(item.word.toUpperCase()).forEach((ch) => {
-
+	
       if (!/\s/.test(ch)) {
 
-        this.guessedChars.add(normalizeForMatch(ch, this.ctx.ignoreDiacritics));
+        guessedChars.add(normalizeForMatch(ch, this.ctx.ignoreDiacritics));
 
       }
 
     });
-
+	
+	const index = this.ctx.dataset.items.findIndex(
+      (entry) => String(entry.id) === String(itemId)
+    );
+    if (index >= 0) this.activeIndex = index;
+	
     this.ctx.onItemSolved(itemId);
 
     this.ctx.onRequestRender();

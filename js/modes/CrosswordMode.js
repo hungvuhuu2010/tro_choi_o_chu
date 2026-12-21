@@ -319,10 +319,10 @@ export class CrosswordMode extends BaseMode {
         const tile = document.createElement('div');
 
         tile.className = 'tile';
-
-
-
-        const firstItemId = Array.from(cell.itemIds)[0];
+		
+		const firstItemId = Array.from(cell.itemIds)[0];
+		
+		tile.dataset.presenterItemId = String(firstItemId);        
 
         const isSolved = Array.from(cell.itemIds).some((id) =>
 

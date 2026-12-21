@@ -77,6 +77,8 @@ export class VerticalKeyMode extends BaseMode {
       btn.type = 'button';
 
       btn.className = 'row-trigger';
+	  
+	  btn.dataset.presenterItemId = String(row.item.id);
 
       btn.textContent = row.item.id;
 

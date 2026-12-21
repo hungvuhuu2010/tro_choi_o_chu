@@ -69,6 +69,8 @@ export class PuzzleRevealMode extends BaseMode {
       piece.type = 'button';
 
       piece.className = 'puzzle-piece';
+	  
+	  piece.dataset.presenterItemId = String(item.id);
 
 
 	if (this.uncoveredIds.has(item.id)) {

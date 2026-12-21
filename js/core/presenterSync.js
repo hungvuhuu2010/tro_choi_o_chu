@@ -9,6 +9,8 @@ export function createPresenterSync() {
 
   };
   let hasBoardSnapshot = false;
+  let interactionHandler = null;
+  let activeQuestion = null;
 
   async function pickSecondScreenBounds() {
     if ('getScreenDetails' in window && typeof window.getScreenDetails === 'function') {
@@ -89,18 +91,24 @@ export function createPresenterSync() {
 
   function showQuestion(item) {
     if (!item) return;
-    channel.postMessage({
+
+    activeQuestion = {
       type: 'SHOW_QUESTION',
       itemNumber: item.id ?? '',
       clue: item.clue || '',
       options: Array.isArray(item.options) ? item.options : null
+    };
 
-    });
+    channel.postMessage(activeQuestion);
   }
+
 
   function hideQuestion() {
+    activeQuestion = null;
     channel.postMessage({ type: 'HIDE_QUESTION' });
   }
+
+
 
 
   function celebrate(extra = {}) {
@@ -112,11 +120,29 @@ export function createPresenterSync() {
   
   
   channel.addEventListener('message', (event) => {
-    if (event.data?.type === 'PRESENTER_READY') {
+    const msg = event.data || {};
+    if (
+	  msg.type === 'PRESENTER_BOARD_ITEM_CLICK' ||
+	  msg.type === 'PRESENTER_BOARD_CLICK' ||
+	  msg.type === 'PRESENTER_OPTION_CLICK' ||
+	  msg.type === 'PRESENTER_LETTER_CLICK'
+	) {
+	  interactionHandler?.(msg);
+	  return;
+	}
+
+
+    if (msg.type === 'PRESENTER_READY') {
+
       if (hasBoardSnapshot) {
         channel.postMessage({ type: 'SYNC_BOARD', ...lastSnapshot });
       }
       channel.postMessage({ type: 'SYNC_STYLE', cssText: lastSnapshot.styleCss || '' });
+	  
+	  if (activeQuestion) {
+        channel.postMessage(activeQuestion);
+      }
+
     }
   });
 
@@ -129,6 +155,7 @@ export function createPresenterSync() {
     openPresenter,
     syncBoard,
     syncStyle,
+    setInteractionHandler(handler) { interactionHandler = typeof handler === 'function' ? handler : null; },
 	showQuestion,
     hideQuestion,
 	celebrate,

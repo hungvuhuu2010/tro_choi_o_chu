@@ -57,9 +57,10 @@
       align-items: center;
     }
 
-    /* Tắt tương tác trực tiếp trên bản sao để học sinh chỉ xem trình chiếu */
+    /* Cho phép thao tác trực tiếp trên bản sao; sự kiện được chuyển về bảng điều khiển */
     .presenter-board-wrap .board-container {
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
       background: transparent !important;
 	  max-height: none !important;
       overflow: visible !important;

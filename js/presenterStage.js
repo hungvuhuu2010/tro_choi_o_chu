@@ -124,6 +124,36 @@ export function initPresenterStage({
   let currentBgUrl = '';
   let currentBgType = '';
 
+  // Chuyển click trên bản sao về đúng phần tử tương ứng ở bảng điều khiển.
+  boardWrapEl?.addEventListener('click', (event) => {
+    const itemEl = event.target.closest?.(
+	  '[data-presenter-item-id], [data-item-id], [data-question-id]'
+	);
+
+
+    if (itemEl && boardWrapEl.contains(itemEl)) {
+      channel.postMessage({
+        type: 'PRESENTER_BOARD_ITEM_CLICK',
+        itemId:
+		  itemEl.dataset.presenterItemId ??
+		  itemEl.dataset.itemId ??
+		  itemEl.dataset.questionId
+
+
+      });
+      return;
+    }
+
+    const letterEl = event.target.closest?.('[data-presenter-letter]');
+    if (letterEl && boardWrapEl.contains(letterEl)) {
+      channel.postMessage({
+        type: 'PRESENTER_LETTER_CLICK',
+        letter: letterEl.dataset.presenterLetter
+      });
+    }
+  });
+
+
   function isVideoMedia(url = '', bgType = '') {
     if (bgType === 'video') return true;
     return /\.(mp4|webm|ogg)(\?|$)/i.test(url);
@@ -262,17 +292,29 @@ export function initPresenterStage({
         const optGrid = document.createElement('div');
         optGrid.style.cssText =
           'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin-top:10px;text-align:left;font-size:0.88em;';
+
         msg.options.forEach((opt) => {
-          const optEl = document.createElement('div');
+          const optEl = document.createElement('button');
+          optEl.type = 'button';
+          optEl.dataset.optionLabel = String(opt.label ?? '');
+          optEl.dataset.optionText = String(opt.text ?? '');
           optEl.style.cssText =
-            'background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:6px 12px;';
-          setMathContent(optEl, `<strong>${opt.label}.</strong> ${opt.text}`);
+            'background:rgba(255,255,255,0.1);color:inherit;border:1px solid rgba(255,255,255,0.35);border-radius:8px;padding:6px 12px;text-align:left;cursor:pointer;font:inherit;';
+          setMathContent(optEl, `<strong>${opt.label ?? ''}.</strong> ${opt.text ?? ''}`);
+          optEl.addEventListener('click', (event) => {
+            event.stopPropagation();
+            channel.postMessage({
+              type: 'PRESENTER_OPTION_CLICK',
+              itemNumber: msg.itemNumber,
+              optionLabel: String(opt.label ?? ''),
+              optionText: String(opt.text ?? '')
+            });
+          });
           optGrid.appendChild(optEl);
         });
+
         bottomClueEl.appendChild(optGrid);
       }
-
-
 
       bottomClueEl.classList.remove('hidden');
     }

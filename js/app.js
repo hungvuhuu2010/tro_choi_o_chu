@@ -100,6 +100,44 @@ const modal = createModalController({
   }
 });
 
+// Nhận thao tác từ presenter và thực thi trên DOM/logic gốc của bảng điều khiển.
+presenterSync.setInteractionHandler((msg) => {
+  if (msg.type === 'PRESENTER_BOARD_ITEM_CLICK') {
+    const items = state.dataset?.items || [];
+    const item = items.find((it, idx) => String(it.id ?? idx + 1) === String(msg.itemId));
+    // Với Hangman, đồng bộ câu đang hiển thị trước khi mở modal câu hỏi.
+    activeMode?.selectItem?.(msg.itemId);
+
+	if (item) modal.open({ ...item, id: item.id ?? msg.itemId });
+    return;
+  }
+
+  // Tương thích ngược với presenter cũ; dùng semantic item ID trước.
+  if (msg.type === 'PRESENTER_BOARD_CLICK' && Array.isArray(msg.path)) {
+    let target = el.boardContainer;
+    for (const index of msg.path) {
+      target = target?.childNodes?.[index] || null;
+      if (!target) break;
+    }
+    if (target && el.boardContainer.contains(target)) target.click();
+    return;
+  }
+
+  if (msg.type === 'PRESENTER_OPTION_CLICK') {
+    if (msg.itemNumber === undefined || msg.itemNumber === null) return;
+    // Nếu modal hiện đúng câu đang chiếu, xử lý qua cùng controller để có
+    // feedback, âm thanh, đóng câu và cập nhật bảng như khi bấm ở index.
+    modal.chooseOption?.(msg.optionText, msg.optionLabel, msg.itemNumber);
+    return;
+  }
+
+  if (msg.type === 'PRESENTER_LETTER_CLICK') {
+    activeMode?.guessLetter?.(msg.letter);
+  }
+});
+
+
+
 function setQuestionListContent(el, htmlOrText) {
   if (!el) return;
   const val = String(htmlOrText ?? '');
