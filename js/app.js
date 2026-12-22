@@ -11,6 +11,7 @@ import { createScoreboard } from './ui/scoreboard.js';
 import { createPresenterSync } from './core/presenterSync.js';
 //import { initStyleManager } from './ui/styleManager.js';
 import { createStyleManager } from './ui/styleManager.js';
+import { savePersistentRecord, readPersistentRecord, deletePersistentRecord } from './core/persistence.js';
 
 
 const state = createInitialState();
@@ -209,12 +210,78 @@ function loadDataset(newDataset, { resetSolved = true } = {}) {
   }
   initAndRenderMode();
 }
+function makeFileRecord(file, extra = {}) {
+  return { blob: file, name: file.name || 'asset', type: file.type || '', lastModified: file.lastModified || Date.now(), ...extra };
+}
+
+function restoreFile(record) {
+  if (!record?.blob) return null;
+  return new File([record.blob], record.name || 'restored-file', {
+    type: record.type || record.blob.type || '',
+    lastModified: record.lastModified || Date.now()
+  });
+}
+
+async function restorePersistentSession() {
+  try {
+    const [savedGame, savedBackground, savedSelect, savedCorrect, savedWrong, savedSettings] = await Promise.all([
+      readPersistentRecord('active-game'), readPersistentRecord('background'),
+      readPersistentRecord('sound-select'), readPersistentRecord('sound-correct'),
+      readPersistentRecord('sound-wrong')
+    ]);
+
+    if (savedBackground?.blob) {
+      const file = restoreFile(savedBackground);
+      if (file) {
+        bgObjectUrl = URL.createObjectURL(file);
+        bgMediaType = savedBackground.mediaType || (file.type.startsWith('video/') ? 'video' : 'image');
+        applyControlBoardBg();
+      }
+    }
+
+    const selectFile = restoreFile(savedSelect);
+    const correctFile = restoreFile(savedCorrect);
+    const wrongFile = restoreFile(savedWrong);
+    if (selectFile) soundManager.setSoundFile('select', selectFile);
+    if (correctFile) soundManager.setSoundFile('correct', correctFile);
+    if (wrongFile) soundManager.setSoundFile('wrong', wrongFile);
+
+    if (savedSettings) {
+      state.modeKey = savedSettings.modeKey || state.modeKey;
+      state.ignoreDiacritics = savedSettings.ignoreDiacritics ?? state.ignoreDiacritics;
+      if (el.modeSelect) el.modeSelect.value = state.modeKey;
+      if (el.ignoreDiacriticsCheckbox) el.ignoreDiacriticsCheckbox.checked = state.ignoreDiacritics;
+    }
+
+    if (savedGame?.kind === 'docx') {
+      try {
+        const gameFile = restoreFile(savedGame);
+        if (gameFile) return await parseDocxFile(gameFile);
+      } catch (error) {
+        console.warn('Không đọc lại được DOCX đã lưu, dùng dữ liệu dự phòng.', error);
+      }
+      if (savedGame.dataset) return savedGame.dataset;
+    }
+    if (savedGame?.kind === 'dataset' && savedGame.dataset) return savedGame.dataset;
+  } catch (error) {
+    console.warn('Không thể khôi phục phiên trước; ứng dụng sẽ khởi động mặc định.', error);
+  }
+  return null;
+}
+
+
 
 el.docxInput?.addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   try {
     const parsed = await parseDocxFile(file);
+    try {
+      await savePersistentRecord('active-game', { ...makeFileRecord(file), kind: 'docx', dataset: parsed });
+    } catch (storageError) {
+      console.warn('Không lưu được file trò chơi vào bộ nhớ trình duyệt.', storageError);
+    }
+
     loadDataset(parsed);
   } catch (err) {
     alert(err?.message || 'Không đọc được file .docx');
@@ -223,18 +290,24 @@ el.docxInput?.addEventListener('change', async (e) => {
   }
 });
 
-el.btnLoadSample?.addEventListener('click', () => {
+el.btnLoadSample?.addEventListener('click', async () => {
+  try { await savePersistentRecord('active-game', { kind: 'dataset', dataset: SAMPLE_DATA }); }
+  catch (error) { console.warn('Không lưu được trò chơi mẫu.', error); }
   loadDataset(SAMPLE_DATA);
 });
 
-el.modeSelect?.addEventListener('change', (e) => {
+el.modeSelect?.addEventListener('change', async (e) => {
   state.modeKey = e.target.value;
   state.solvedIds.clear();
+  try { await savePersistentRecord('settings', { modeKey: state.modeKey, ignoreDiacritics: state.ignoreDiacritics }); }
+  catch (error) { console.warn('Không lưu được thiết lập trò chơi.', error); }
   initAndRenderMode();
 });
 
-el.ignoreDiacriticsCheckbox?.addEventListener('change', (e) => {
+el.ignoreDiacriticsCheckbox?.addEventListener('change', async (e) => {
   state.ignoreDiacritics = e.target.checked;
+  try { await savePersistentRecord('settings', { modeKey: state.modeKey, ignoreDiacritics: state.ignoreDiacritics }); }
+  catch (error) { console.warn('Không lưu được thiết lập trò chơi.', error); }
   initAndRenderMode();
 });
 
@@ -253,18 +326,33 @@ el.btnPresent?.addEventListener('click', async () => {
 });
 
 
-el.sndSelectInput?.addEventListener('change', (e) => {
-  soundManager.setSoundFile('select', e.target.files?.[0] || null);
+el.sndSelectInput?.addEventListener('change', async (e) => {
+  const file = e.target.files?.[0] || null;
+  soundManager.setSoundFile('select', file);
+  try {
+    if (file) await savePersistentRecord('sound-select', makeFileRecord(file));
+    else await deletePersistentRecord('sound-select');
+  } catch (error) { console.warn('Không lưu được âm thanh chọn câu.', error); }
   e.target.value = '';
 });
 
-el.sndCorrectInput?.addEventListener('change', (e) => {
-  soundManager.setSoundFile('correct', e.target.files?.[0] || null);
+el.sndCorrectInput?.addEventListener('change', async (e) => {
+  const file = e.target.files?.[0] || null;
+  soundManager.setSoundFile('correct', file);
+  try {
+    if (file) await savePersistentRecord('sound-correct', makeFileRecord(file));
+    else await deletePersistentRecord('sound-correct');
+  } catch (error) { console.warn('Không lưu được âm thanh trả lời đúng.', error); }
   e.target.value = '';
 });
 
-el.sndWrongInput?.addEventListener('change', (e) => {
-  soundManager.setSoundFile('wrong', e.target.files?.[0] || null);
+el.sndWrongInput?.addEventListener('change', async (e) => {
+  const file = e.target.files?.[0] || null;
+  soundManager.setSoundFile('wrong', file);
+  try {
+    if (file) await savePersistentRecord('sound-wrong', makeFileRecord(file));
+    else await deletePersistentRecord('sound-wrong');
+  } catch (error) { console.warn('Không lưu được âm thanh trả lời sai.', error); }
   e.target.value = '';
 });
 
@@ -299,23 +387,27 @@ function refreshBackgroundMode() {
   syncPresenterBoard();
 }
 
-el.bgImageInput?.addEventListener('change', (e) => {
+el.bgImageInput?.addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   if (bgObjectUrl) URL.revokeObjectURL(bgObjectUrl);
   bgObjectUrl = URL.createObjectURL(file);
   bgMediaType = file.type?.startsWith('video/') ? 'video' : 'image';
+  try { await savePersistentRecord('background', makeFileRecord(file, { mediaType: bgMediaType })); }
+  catch (error) { console.warn('Không lưu được ảnh/video nền.', error); }
   applyControlBoardBg();
   refreshBackgroundMode();
   e.target.value = '';
 });
 
-el.btnClearBg?.addEventListener('click', () => {
+el.btnClearBg?.addEventListener('click', async () => {
   if (bgObjectUrl) {
     URL.revokeObjectURL(bgObjectUrl);
     bgObjectUrl = null;
   }
   bgMediaType = '';
+  try { await deletePersistentRecord('background'); }
+  catch (error) { console.warn('Không xóa được ảnh/video nền đã lưu.', error); }
   applyControlBoardBg();
   refreshBackgroundMode();
 });
@@ -346,5 +438,5 @@ document.addEventListener("keydown",function(event){
 window.closeDonate = closeDonate;
 
 //initStyleManager();
-loadDataset(state.dataset);
-
+const restoredDataset = await restorePersistentSession();
+loadDataset(restoredDataset || state.dataset);
